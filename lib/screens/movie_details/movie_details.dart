@@ -27,26 +27,26 @@ class MovieDetails extends StatelessWidget {
     final movieId = ModalRoute.of(context)!.settings.arguments as int;
 
     return BlocProvider(
-      create: (context) => viewModel
-        ..getDetails(movieId) // Use the movie ID from arguments
-        ..getSuggestions(movieId), // Use the movie ID from arguments
+      create:
+          (context) =>
+              viewModel..getDetails(movieId), // Use the movie ID from arguments
       child: BlocBuilder<MovieDetailsViewModel, States>(
         builder: (BuildContext context, States state) {
           if (state is LoadingState) {
             return const Center(child: CircularProgressIndicator());
           } else if (state is ErrorState) {
             return AlertDialog(
-                    title: Text("Error"),
-                    content: Text(state.message),
-                    actions: [
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: Text("OK"),
-                      ),
-                    ],
-                  );
+              title: Text("Error"),
+              content: Text(state.message),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text("OK"),
+                ),
+              ],
+            );
           } else {
             return Scaffold(
               backgroundColor: const Color(0xff121312),
@@ -59,7 +59,7 @@ class MovieDetails extends StatelessWidget {
                         Opacity(
                           opacity: 0.2,
                           child: Image.network(
-                            viewModel.movie!.largeCoverImage ?? "",
+                            viewModel.movie!.mediumCoverImage,
                             fit: BoxFit.cover,
                             height: MediaQuery.of(context).size.height,
                           ),
@@ -68,12 +68,23 @@ class MovieDetails extends StatelessWidget {
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Column(
                             children: [
-                              SizedBox(height: 16.h), // Added spacing
+                              SizedBox(height: 16.h),
                               AppBar(
+                                leading: Icon(
+                                  Icons.arrow_back,
+                                  color: Color(0xffF6BD00),
+                                ),
                                 actions: [
-                                  Icon(
-                                    Icons.bookmark_border,
-                                    color: Colors.white,
+                                  IconButton(
+                                    onPressed: () {
+                                      viewModel.toggleFavourite();
+                                    },
+                                    icon: Icon(
+                                      viewModel.favourite == true
+                                          ? Icons.bookmark
+                                          : Icons.bookmark_border,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ],
                                 backgroundColor: Colors.transparent,
@@ -84,7 +95,8 @@ class MovieDetails extends StatelessWidget {
                                 },
                                 child: Image.asset(
                                   "assets/images/start.png",
-                                  height: MediaQuery.of(context).size.height * 0.6,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.6,
                                 ),
                               ),
                               Center(
@@ -129,7 +141,8 @@ class MovieDetails extends StatelessWidget {
                               ),
                               SizedBox(height: 16.h), // Added spacing
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     decoration: BoxDecoration(
@@ -139,7 +152,8 @@ class MovieDetails extends StatelessWidget {
                                     width: 122.w,
                                     height: 48.h,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
                                         Icon(
                                           Icons.favorite,
@@ -166,7 +180,8 @@ class MovieDetails extends StatelessWidget {
                                     width: 122.w,
                                     height: 48.h,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
                                         Icon(
                                           Icons.access_time_filled,
@@ -193,7 +208,8 @@ class MovieDetails extends StatelessWidget {
                                     width: 122.w,
                                     height: 48.h,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
                                         Icon(
                                           Icons.star_rate_rounded,
@@ -214,7 +230,7 @@ class MovieDetails extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 16.h), // Added spacing
+                              SizedBox(height: 16.h),
                             ],
                           ),
                         ),
@@ -228,7 +244,8 @@ class MovieDetails extends StatelessWidget {
                           SizedBox(height: 16.h),
                           Text("Screen Shots", style: titlesStyle),
                           SizedBox(height: 16.h),
-                          if (viewModel.movie!.largeScreenshot1 != null && viewModel.movie!.largeScreenshot1!.isNotEmpty)
+                          if (viewModel.movie!.largeScreenshot1 != null &&
+                              viewModel.movie!.largeScreenshot1!.isNotEmpty)
                             ClipRRect(
                               borderRadius: BorderRadius.circular(16.r),
                               child: Image.network(
@@ -239,7 +256,8 @@ class MovieDetails extends StatelessWidget {
                               ),
                             ),
                           SizedBox(height: 16.h),
-                          if (viewModel.movie!.largeScreenshot2 != null && viewModel.movie!.largeScreenshot2!.isNotEmpty)
+                          if (viewModel.movie!.largeScreenshot2 != null &&
+                              viewModel.movie!.largeScreenshot2!.isNotEmpty)
                             ClipRRect(
                               borderRadius: BorderRadius.circular(16.r),
                               child: Image.network(
@@ -250,7 +268,8 @@ class MovieDetails extends StatelessWidget {
                               ),
                             ),
                           SizedBox(height: 16.h),
-                          if (viewModel.movie!.largeScreenshot3 != null && viewModel.movie!.largeScreenshot3!.isNotEmpty)
+                          if (viewModel.movie!.largeScreenshot3 != null &&
+                              viewModel.movie!.largeScreenshot3!.isNotEmpty)
                             ClipRRect(
                               borderRadius: BorderRadius.circular(16.r),
                               child: Image.network(
@@ -266,71 +285,81 @@ class MovieDetails extends StatelessWidget {
                           Wrap(
                             spacing: 20.w,
                             runSpacing: 16.h,
-                            children: viewModel.movies.map((movie) {
-                              return GestureDetector(
-                                onTap: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    MovieDetails.routeName,
-                                    arguments: movie.id, // Pass the new movie ID
-                                  );
-                                },
-                                child: SizedBox(
-                                  width: 188.w,
-                                  height: 280.h,
-                                  child: Stack(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(16.r),
-                                        child: Image.network(
-                                          movie.mediumCoverImage,
-                                          fit: BoxFit.cover,
-                                          width: double.infinity,
-                                          height: double.infinity,
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 12.h,
-                                        left: 12.w,
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 6.w,
-                                            vertical: 4.h,
+                            children:
+                                viewModel.movies.map((movie) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      Navigator.pushNamed(
+                                        context,
+                                        MovieDetails.routeName,
+                                        arguments:
+                                            movie.id, // Pass the new movie ID
+                                      );
+                                    },
+                                    child: SizedBox(
+                                      width: 188.w,
+                                      height: 280.h,
+                                      child: Stack(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              16.r,
+                                            ),
+                                            child: Image.network(
+                                              movie.mediumCoverImage,
+                                              fit: BoxFit.cover,
+                                              width: double.infinity,
+                                              height: double.infinity,
+                                            ),
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withOpacity(0.7),
-                                            borderRadius: BorderRadius.circular(10.r),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                movie.rating.toString(),
-                                                style: GoogleFonts.roboto(
-                                                  color: Colors.white,
-                                                  fontSize: 16.sp,
+                                          Positioned(
+                                            top: 12.h,
+                                            left: 12.w,
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 6.w,
+                                                vertical: 4.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withOpacity(
+                                                  0.7,
                                                 ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.r),
                                               ),
-                                              SizedBox(width: 2.w),
-                                              Icon(
-                                                Icons.star_rate_rounded,
-                                                size: 22.sp,
-                                                color: const Color(0xffF6BD00),
+                                              child: Row(
+                                                children: [
+                                                  Text(
+                                                    movie.rating.toString(),
+                                                    style: GoogleFonts.roboto(
+                                                      color: Colors.white,
+                                                      fontSize: 16.sp,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 2.w),
+                                                  Icon(
+                                                    Icons.star_rate_rounded,
+                                                    size: 22.sp,
+                                                    color: const Color(
+                                                      0xffF6BD00,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                                    ),
+                                  );
+                                }).toList(),
                           ),
                           SizedBox(height: 16.h),
                           Text("Summary", style: titlesStyle),
                           SizedBox(height: 16.h),
                           Text(
-                            viewModel.movie!.descriptionIntro ?? viewModel.movie!.summary,
+                            viewModel.movie!.descriptionIntro ??
+                                viewModel.movie!.summary,
                             style: GoogleFonts.roboto(
                               color: Colors.white,
                               fontSize: 16.sp,
@@ -339,7 +368,8 @@ class MovieDetails extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 16.h),
-                          if (viewModel.movie!.cast != null && viewModel.movie!.cast!.isNotEmpty) ...[
+                          if (viewModel.movie!.cast != null &&
+                              viewModel.movie!.cast!.isNotEmpty) ...[
                             Text("Cast", style: titlesStyle),
                             SizedBox(height: 16.h),
                             ListView.separated(
@@ -355,12 +385,18 @@ class MovieDetails extends StatelessWidget {
                                   child: Padding(
                                     padding: EdgeInsets.all(12.r),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         ClipRRect(
-                                          borderRadius: BorderRadius.circular(10.r),
+                                          borderRadius: BorderRadius.circular(
+                                            10.r,
+                                          ),
                                           child: Image.network(
-                                            viewModel.movie!.cast![index].urlSmallImage,
+                                            viewModel
+                                                .movie!
+                                                .cast![index]
+                                                .urlSmallImage,
                                             height: 70.h,
                                             width: 70.w,
                                             fit: BoxFit.cover,
@@ -369,7 +405,8 @@ class MovieDetails extends StatelessWidget {
                                         SizedBox(width: 10.w),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 "Name : ${viewModel.movie!.cast![index].name}",
@@ -396,7 +433,8 @@ class MovieDetails extends StatelessWidget {
                                   ),
                                 );
                               },
-                              separatorBuilder: (context, index) => SizedBox(height: 16.h),
+                              separatorBuilder:
+                                  (context, index) => SizedBox(height: 16.h),
                               itemCount: viewModel.movie!.cast!.length,
                             ),
                             SizedBox(height: 16.h),
@@ -406,26 +444,29 @@ class MovieDetails extends StatelessWidget {
                           Wrap(
                             spacing: 16.w,
                             runSpacing: 8.h,
-                            children: viewModel.movie!.genres.map((genre) {
-                              return Container(
-                                width: 122.w,
-                                height: 36.h,
-                                padding: EdgeInsets.symmetric(vertical: 8.h),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  color: const Color(0xff282A28),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    genre,
-                                    style: GoogleFonts.roboto(
-                                      color: Colors.white,
-                                      fontSize: 16.sp,
+                            children:
+                                viewModel.movie!.genres.map((genre) {
+                                  return Container(
+                                    width: 122.w,
+                                    height: 36.h,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 8.h,
                                     ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      color: const Color(0xff282A28),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        genre,
+                                        style: GoogleFonts.roboto(
+                                          color: Colors.white,
+                                          fontSize: 16.sp,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
                           ),
                           SizedBox(height: 16.h),
                         ],

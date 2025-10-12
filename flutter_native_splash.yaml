@@ -1,12 +1,12 @@
 flutter_native_splash:
 
   color: "##121312"
-  image: assets/images/splash.png
-  branding: assets/images/logo.png
+  image: assets/images/app_logo.png
+  branding: assets/images/by.png
   branding_bottom_padding: 24
 
   android_12:
-    image: assets/images/android12.png
+    image: assets/images/app_logo.png
     color: "##121312"
-    branding: assets/images/logo.png
+    branding: assets/images/by.png
     branding_bottom_padding: 24

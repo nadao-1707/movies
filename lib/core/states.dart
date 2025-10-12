@@ -11,3 +11,4 @@ class ErrorState extends States {
   String message;
   ErrorState(this.message);
 }
+ 

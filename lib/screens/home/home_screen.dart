@@ -1,14 +1,16 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:movieapp/screens/home/home_tab.dart';
-import 'package:movieapp/screens/home/profile_tap.dart';
-import 'package:movieapp/screens/home/search_tap.dart';
-import '../home/explore_tap.dart';
+import 'package:movieapp/screens/home/home_tab/home_tab.dart';
+import 'package:movieapp/screens/home/profile_tab/profile_tab.dart';
+import 'package:movieapp/screens/home/search_tab/search_tab.dart';
+import 'explore_tab.dart/explore_tab.dart';
 
 class HomeScreen extends StatefulWidget {
   static const String routeName = '/home';
 
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,19 +54,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // Custom Bottom Navigation Bar
           Positioned(
-            left: 5,
-            right: 5,
-            bottom: 5,
+            left: 5.w,
+            right: 5.w,
+            bottom: 5.h,
             child: Container(
               height: kBottomNavigationBarHeight,
               decoration: BoxDecoration(
                 color: const Color(0xff282A28),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(20.r),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
+                    blurRadius: 10.r,
+                    offset: Offset(0.w, -2.h),
                   ),
                 ],
               ),

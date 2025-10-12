@@ -1,31 +1,29 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:movieapp/core/states.dart';
 import 'package:movieapp/models/movie_model.dart';
-import 'package:movieapp/services/movie_service.dart';
+import 'package:movieapp/screens/home/home_tab/home_tab_view_model.dart';
 import 'package:movieapp/screens/movie_details/movie_details.dart';
 
 class HomeTab extends StatefulWidget {
-  const HomeTab({Key? key}) : super(key: key);
+  const HomeTab({super.key});
 
   @override
   State<HomeTab> createState() => _HomeTabState();
 }
 
-class _HomeTabState extends State<HomeTab> {
-  final MovieService _movieService = MovieService();
-  late Future<List<Movie>> _moviesFuture;
+class _HomeTabState extends State<HomeTab> with AutomaticKeepAliveClientMixin {
+  final HomeTabViewModel viewModel = HomeTabViewModel();
   final PageController _pageController = PageController(viewportFraction: 0.7);
   final ScrollController _scrollController = ScrollController();
   int _currentPage = 0;
-  List<Movie> _movies = []; // Store movies locally
 
   @override
   void initState() {
     super.initState();
-    _moviesFuture = _movieService.getMovies().then((movies) {
-      _movies = movies; // Store movies for easy access
-      return movies;
-    });
 
     _pageController.addListener(() {
       setState(() {
@@ -43,112 +41,123 @@ class _HomeTabState extends State<HomeTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xff121312),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.w),
-            child: FutureBuilder<List<Movie>>(
-              future: _moviesFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return SizedBox(
-                    height: MediaQuery.of(context).size.height,
-                    child: const Center(child: CircularProgressIndicator()),
-                  );
-                } else if (snapshot.hasError) {
-                  return SizedBox(
-                    height: MediaQuery.of(context).size.height,
-                    child: Center(
-                      child: Text(
-                        'Error: ${snapshot.error}',
-                        style: TextStyle(fontSize: 16.sp, color: Colors.white),
-                      ),
-                    ),
-                  );
-                } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-                  final movies = snapshot.data!;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 20.h),
-                      // Header
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
-                      ),
-                      SizedBox(height: 10.h),
-                      // Available Now Section
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Center(
-                          child: Image.asset(
-                            'assets/images/AvailableNow.png',
-                            height: 70,
-                            width: 250,
+    super.build(context);
+    return BlocProvider(
+      create:
+          (context) =>
+              viewModel
+                ..getMovies()
+                ..getMoviesByGenre('action')
+                ..getMoviesByGenre('drama')
+                ..getMoviesByGenre('romance')
+                ..getMoviesByGenre('comedy'),
+      child: BlocBuilder<HomeTabViewModel, States>(
+        builder: (BuildContext context, States state) {
+          if (state is LoadingState) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is ErrorState) {
+            return AlertDialog(
+              title: Text("Error"),
+              content: Text(state.message),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text("OK"),
+                ),
+              ],
+            );
+          } else {
+            return Scaffold(
+              backgroundColor: const Color(0xff121312),
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 20.h),
+                        // Header
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        ),
+                        SizedBox(height: 10.h),
+                        // Available Now Section
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w),
+                          child: Center(
+                            child: Image.asset(
+                              'assets/images/AvailableNow.png',
+                              height: 70.h,
+                              width: 250.w,
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(height: 30.h),
+                        SizedBox(height: 30.h),
 
-                      // Main Carousel Section
-                      SizedBox(
-                        height: 400.h,
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: movies.length,
-                          itemBuilder: (context, index) {
-                            final movie = movies[index];
-                            final isCentered = index == _currentPage;
-                            return _buildMovieCard(movie, isCentered, index);
-                          },
+                        // Main Carousel Section
+                        SizedBox(
+                          height: 400.h,
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: viewModel.movies!.length,
+                            itemBuilder: (context, index) {
+                              final movie = viewModel.movies![index];
+                              final isCentered = index == _currentPage;
+                              return _buildMovieCard(movie, isCentered, index);
+                            },
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 20.h),
+                        SizedBox(height: 20.h),
 
-                      // Watch Now Button
-                      Center(
-                        child: Image.asset(
-                          'assets/images/watchNow.png',
-                          height: 115,
-                          width: 350,
+                        // Watch Now Button
+                        Center(
+                          child: Image.asset(
+                            'assets/images/watchNow.png',
+                            height: 115.h,
+                            width: 350.w,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 40.h),
+                        SizedBox(height: 40.h),
 
-                      // Action Movies Section
-                      _buildActionMoviesSection(movies),
-                      SizedBox(height: 30.h),
-                    ],
-                  );
-                } else {
-                  return SizedBox(
-                    height: MediaQuery.of(context).size.height,
-                    child: Center(
-                      child: Text(
-                        'No movies found',
-                        style: TextStyle(fontSize: 16.sp, color: Colors.white),
-                      ),
+                        // Action Movies Section
+                        _buildMoviesSection(
+                          viewModel.actionMovies ?? [],
+                          'Action',
+                        ),
+                        SizedBox(height: 30.h),
+                        _buildMoviesSection(
+                          viewModel.comedyMovies ?? [],
+                          'Drama',
+                        ),
+                        SizedBox(height: 30.h),
+                        _buildMoviesSection(
+                          viewModel.romanceMovies ?? [],
+                          'Romance',
+                        ),
+                        SizedBox(height: 30.h),
+                        _buildMoviesSection(
+                          viewModel.dramaMovies ?? [],
+                          'Comedy',
+                        ),
+                        SizedBox(height: 30.h),
+                      ],
                     ),
-                  );
-                }
-              },
-            ),
-          ),
-        ),
+                  ),
+                ),
+              ),
+            );
+          }
+        },
       ),
     );
   }
 
   // Action Movies Section
-  Widget _buildActionMoviesSection(List<Movie> movies) {
-    final actionMovies = movies.where((movie) =>
-        movie.genres.any((genre) => genre.toLowerCase().contains('action'))
-    ).toList();
-
-    final displayMovies = actionMovies.isNotEmpty ? actionMovies : movies.take(5).toList();
-
+  Widget _buildMoviesSection(List<Movie> movies, String genre) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -159,7 +168,7 @@ class _HomeTabState extends State<HomeTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Action',
+                genre,
                 style: TextStyle(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w400,
@@ -189,10 +198,10 @@ class _HomeTabState extends State<HomeTab> {
           height: 200.h,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: displayMovies.length,
+            itemCount: movies.length,
             itemBuilder: (context, index) {
-              final movie = displayMovies[index];
-              return _buildActionMovieCard(movie);
+              final movie = movies[index];
+              return _buildMovieSectionCard(movie);
             },
           ),
         ),
@@ -201,7 +210,7 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // Action Movie Card
-  Widget _buildActionMovieCard(Movie movie) {
+  Widget _buildMovieSectionCard(Movie movie) {
     return Container(
       width: 120.w,
       margin: EdgeInsets.only(right: 15.w),
@@ -217,7 +226,7 @@ class _HomeTabState extends State<HomeTab> {
               borderRadius: BorderRadius.circular(12.r),
               child: Stack(
                 children: [
-                  Container(
+                  SizedBox(
                     height: 150.h,
                     width: 120.w,
                     child: Image.network(
@@ -226,7 +235,11 @@ class _HomeTabState extends State<HomeTab> {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           color: Colors.grey[800],
-                          child: Icon(Icons.movie, color: Colors.white54, size: 40.sp),
+                          child: Icon(
+                            Icons.movie,
+                            color: Colors.white54,
+                            size: 40.sp,
+                          ),
                         );
                       },
                     ),
@@ -237,7 +250,10 @@ class _HomeTabState extends State<HomeTab> {
                     top: 8.w,
                     left: 8.w,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6.w,
+                        vertical: 3.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(6.r),
@@ -245,7 +261,11 @@ class _HomeTabState extends State<HomeTab> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.star, color: const Color(0xffF6BD00), size: 12.sp),
+                          Icon(
+                            Icons.star,
+                            color: const Color(0xffF6BD00),
+                            size: 12.sp,
+                          ),
                           SizedBox(width: 2.w),
                           Text(
                             '${movie.rating}',
@@ -319,7 +339,11 @@ class _HomeTabState extends State<HomeTab> {
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       color: Colors.grey[800],
-                      child: Icon(Icons.movie, color: Colors.white54, size: 50.sp),
+                      child: Icon(
+                        Icons.movie,
+                        color: Colors.white54,
+                        size: 50.sp,
+                      ),
                     );
                   },
                 ),
@@ -358,7 +382,11 @@ class _HomeTabState extends State<HomeTab> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.star, color: const Color(0xffF6BD00), size: 16.sp),
+                    Icon(
+                      Icons.star,
+                      color: const Color(0xffF6BD00),
+                      size: 16.sp,
+                    ),
                     SizedBox(width: 4.w),
                     Text(
                       '${movie.rating}',
@@ -379,10 +407,9 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   void _navigateToMovieDetails(int movieId) {
-    Navigator.pushNamed(
-      context,
-      MovieDetails.routeName,
-      arguments: movieId,
-    );
+    Navigator.pushNamed(context, MovieDetails.routeName, arguments: movieId);
   }
+  
+  @override
+  bool get wantKeepAlive => true;
 }

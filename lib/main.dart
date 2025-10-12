@@ -12,9 +12,9 @@ import 'package:movieapp/core/shared_preference.dart';
 import 'package:movieapp/screens/reset_password/reset_password.dart';
 import 'package:movieapp/screens/update_profile/update_profile.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SharedPreference.init();
+  await SharedPreference.init();
   runApp(MovieApp());
 }
 
@@ -39,14 +39,15 @@ class MovieApp extends StatelessWidget {
           ForgetPassword.routeName: (_) => ForgetPassword(),
           OnboardingScreen.routeName: (_) => OnboardingScreen(),
           UpdateProfileScreen.routeName: (_) => UpdateProfileScreen(),
-          MovieDetails.routeName:(_)=> MovieDetails()
+          MovieDetails.routeName: (_) => MovieDetails(),
+          HomeScreen.routeName: (_) => HomeScreen(),
         },
-        initialRoute: 
+        initialRoute:
             first == false
-                ? OnboardingScreen.routeName 
-                : token == null
-                ? LoginScreen.routeName
-                : HomeScreen.routeName,
+                ? OnboardingScreen.routeName
+                : (token != null && token!.isNotEmpty)
+                ? HomeScreen.routeName
+                : LoginScreen.routeName,
       ),
     );
   }
